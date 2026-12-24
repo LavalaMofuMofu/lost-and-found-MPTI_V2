@@ -3,6 +3,11 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\Staff\AdminController;
+use App\Http\Controllers\Staff\ClaimController;
+use App\Http\Controllers\Staff\DashboardController;
+use App\Http\Controllers\Staff\ItemController;
+use App\Http\Controllers\Staff\MatchController;
 use App\Http\Controllers\TicketController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,3 +35,36 @@ Route::middleware('guest')->group(function () {
     Route::post('masuk', [AuthController::class, 'login'])->middleware('throttle:masuk')->name('login.store');
 });
 Route::post('keluar', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+Route::middleware(['auth', 'role:satpam,admin'])->prefix('petugas')->name('staff.')->group(function () {
+    Route::get('/', DashboardController::class)->name('dashboard');
+    Route::post('token', [ItemController::class, 'findToken'])->name('token');
+    Route::get('barang', [ItemController::class, 'index'])->name('items');
+    Route::get('barang/{item}', [ItemController::class, 'show'])->name('item');
+    Route::patch('barang/{item}/terima', [ItemController::class, 'receive'])->name('receive');
+    Route::patch('barang/{item}/batal', [ItemController::class, 'reject'])->name('reject');
+    Route::get('pencocokan', [MatchController::class, 'index'])->name('matches');
+    Route::get('pencocokan/{match}', [MatchController::class, 'show'])->name('match');
+    Route::post('pencocokan/{match}', [MatchController::class, 'review'])->name('match.review');
+    Route::get('klaim', [ClaimController::class, 'index'])->name('claims');
+    Route::get('klaim/{claim}', [ClaimController::class, 'show'])->name('claim');
+    Route::post('klaim/{claim}/putuskan', [ClaimController::class, 'verify'])->name('claim.verify');
+    Route::post('klaim/{claim}/batal', [ClaimController::class, 'cancel'])->name('claim.cancel');
+    Route::post('klaim/{claim}/serah-terima', [ClaimController::class, 'handover'])->name('claim.handover');
+    Route::get('klaim/{claim}/berita-acara', [ClaimController::class, 'receipt'])->name('claim.receipt');
+    Route::get('klaim/{claim}/foto', [ClaimController::class, 'photo'])->middleware('signed')->name('claim.photo');
+});
+
+Route::get('pantau', [AdminController::class, 'dashboard'])->middleware(['auth', 'role:pimpinan,admin'])->name('admin.dashboard');
+
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('retensi', [AdminController::class, 'retention'])->name('retention');
+    Route::post('retensi/{item}', [AdminController::class, 'dispose'])->name('dispose');
+    Route::get('akun', [AdminController::class, 'users'])->name('users');
+    Route::post('akun', [AdminController::class, 'storeUser'])->name('users.store');
+    Route::patch('akun/{user}', [AdminController::class, 'toggleUser'])->name('users.toggle');
+    Route::get('data', [AdminController::class, 'master'])->name('master');
+    Route::patch('data/kategori/{category}', [AdminController::class, 'updateCategory'])->name('category');
+    Route::get('data/pos/{dropPoint}/qr', [AdminController::class, 'qr'])->name('qr');
+    Route::get('audit', [AdminController::class, 'audit'])->name('audit');
+});
