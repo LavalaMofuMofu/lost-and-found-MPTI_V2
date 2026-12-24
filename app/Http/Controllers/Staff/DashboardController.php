@@ -21,7 +21,7 @@ class DashboardController extends Controller
         return view('staff.dashboard', [
             'pending' => $mine(FoundItem::where('status', 'PENDING_DROP_OFF'))->count(),
             'stored' => $mine(FoundItem::whereIn('status', FoundItem::PUBLIC_STATUSES))->count(),
-            'matches' => ItemMatch::where('status', 'SUGGESTED')->whereHas('foundItem', $mine)->count(),
+            'matches' => ItemMatch::active()->where('status', 'SUGGESTED')->whereHas('foundItem', $mine)->count(),
             'claims' => Claim::with('foundItem')->whereIn('status', ['CLAIM_SUBMITTED', 'VERIFIED_READY_FOR_HANDOVER'])
                 ->whereHas('foundItem', $mine)->oldest()->get(),
             'week' => collect(range(0, 6))->map(fn ($i) => $weekStart->copy()->addDays($i))

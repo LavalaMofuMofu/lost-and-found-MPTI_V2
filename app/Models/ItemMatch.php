@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -15,6 +16,12 @@ class ItemMatch extends Model
     protected $casts = ['score' => 'float', 'score_detail' => 'array'];
 
     protected $attributes = ['status' => 'SUGGESTED'];
+
+    /** Hanya pasangan yang barangnya masih tayang yang berguna bagi pelapor dan petugas. */
+    public function scopeActive(Builder $q): Builder
+    {
+        return $q->whereIn('status', ['SUGGESTED', 'CONFIRMED'])->whereHas('foundItem', fn ($i) => $i->public());
+    }
 
     public function lostReport(): BelongsTo
     {

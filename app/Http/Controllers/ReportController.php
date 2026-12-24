@@ -50,7 +50,7 @@ class ReportController extends Controller
         TicketController::remember($request, $report->code);
 
         return redirect()->route('report.done')->with('done', [
-            'type' => 'lost', 'code' => $report->code, 'token' => $token, 'candidates' => $report->matches()->count(),
+            'type' => 'lost', 'code' => $report->code, 'token' => $token, 'candidates' => $report->matches()->active()->count(),
         ]);
     }
 

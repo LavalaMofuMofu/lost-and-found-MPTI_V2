@@ -78,7 +78,7 @@ class PublicApiController extends Controller
     public function lostStatus(Request $request, LostReport $report): JsonResponse
     {
         abort_unless($report->tokenMatches($request->header('X-Ticket-Token')), 403, 'Kode atau token tidak cocok.');
-        $matches = $report->matches()->whereIn('status', ['SUGGESTED', 'CONFIRMED'])->with(['foundItem.category', 'foundItem.location.faculty', 'foundItem.dropPoint', 'foundItem.photos'])->orderByDesc('score')->get();
+        $matches = $report->matches()->active()->with(['foundItem.category', 'foundItem.location.faculty', 'foundItem.dropPoint', 'foundItem.photos'])->orderByDesc('score')->get();
 
         return response()->json(['data' => [
             'code' => $report->code,

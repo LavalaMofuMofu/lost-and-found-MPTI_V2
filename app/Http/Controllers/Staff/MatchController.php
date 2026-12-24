@@ -16,7 +16,7 @@ class MatchController extends Controller
         $user = $request->user();
 
         return view('staff.matches', [
-            'matches' => ItemMatch::with(['lostReport', 'foundItem.photos'])->where('status', 'SUGGESTED')
+            'matches' => ItemMatch::with(['lostReport', 'foundItem.photos'])->active()->where('status', 'SUGGESTED')
                 ->when(! $user->isAdmin(), fn ($q) => $q->whereHas('foundItem', fn ($i) => $i->where('drop_point_id', $user->drop_point_id)))
                 ->orderByDesc('score')->paginate(15),
         ]);

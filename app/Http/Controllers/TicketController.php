@@ -51,7 +51,7 @@ class TicketController extends Controller
 
         return view('public.ticket-lost', [
             'report' => $ticket->load(['category', 'location.faculty']),
-            'matches' => $ticket->matches()->whereIn('status', ['SUGGESTED', 'CONFIRMED'])
+            'matches' => $ticket->matches()->active()
                 ->with(['foundItem.photos', 'foundItem.location.faculty', 'foundItem.category'])->orderByDesc('score')->get(),
         ]);
     }
