@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AdminApiController;
 use App\Http\Controllers\Api\PublicApiController;
 use App\Http\Controllers\Api\StaffApiController;
 use Illuminate\Support\Facades\Route;
@@ -29,5 +30,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('claims/{claim}', [StaffApiController::class, 'claim']);
         Route::post('claims/{claim}/verify', [StaffApiController::class, 'verify']);
         Route::post('claims/{claim}/handover', [StaffApiController::class, 'handover']);
+    });
+
+    Route::get('admin/dashboard', [AdminApiController::class, 'dashboard'])->middleware('role:pimpinan,admin');
+
+    Route::middleware('role:admin')->prefix('admin')->group(function () {
+        Route::get('retention/expiring', [AdminApiController::class, 'expiring']);
+        Route::post('found-items/{item}/dispose', [AdminApiController::class, 'dispose']);
+        Route::get('audit-logs', [AdminApiController::class, 'auditLogs']);
     });
 });
