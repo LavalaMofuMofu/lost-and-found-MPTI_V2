@@ -56,5 +56,9 @@ class DatabaseSeeder extends Seeder
             User::create(['name' => $name, 'email' => $email, 'role' => $role, 'drop_point_id' => $pos, 'password' => $password]);
         }
         $this->command?->info("Kata sandi semua akun contoh: {$password}");
+
+        if (! app()->runningUnitTests()) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }
