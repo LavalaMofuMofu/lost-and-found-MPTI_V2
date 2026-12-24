@@ -1,0 +1,1 @@
+<x-layout title="Halaman tidak ditemukan"><p class="big-label">404</p><h1 class="big-value">Halaman tidak ditemukan</h1><p class="mt-4 text-lg text-soft">Barang mungkin sudah kembali ke pemiliknya, atau tautannya salah.</p><a href="{{ url('/') }}" class="btn-ink mt-8">Ke katalog</a></x-layout>

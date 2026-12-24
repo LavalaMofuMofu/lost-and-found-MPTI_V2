@@ -1,0 +1,1 @@
+<x-layout title="Terlalu banyak percobaan"><p class="big-label">429</p><h1 class="big-value">Terlalu banyak percobaan</h1><p class="mt-4 text-lg text-soft">Tunggu satu menit, lalu coba lagi.</p><a href="{{ url('/') }}" class="btn-ink mt-8">Ke katalog</a></x-layout>

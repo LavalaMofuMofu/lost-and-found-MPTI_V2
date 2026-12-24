@@ -1,0 +1,1 @@
+<x-layout title="Halaman kedaluwarsa"><p class="big-label">419</p><h1 class="big-value">Halaman kedaluwarsa</h1><p class="mt-4 text-lg text-soft">Muat ulang halaman, lalu kirim lagi.</p><a href="{{ url('/') }}" class="btn-ink mt-8">Ke katalog</a></x-layout>

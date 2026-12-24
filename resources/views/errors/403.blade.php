@@ -1,0 +1,1 @@
+<x-layout title="Tidak ada akses"><p class="big-label">403</p><h1 class="big-value">Tidak ada akses</h1><p class="mt-4 text-lg text-soft">Halaman ini bukan untuk akunmu, atau barangnya berada di pos lain.</p><a href="{{ url('/') }}" class="btn-ink mt-8">Ke katalog</a></x-layout>
