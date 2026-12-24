@@ -81,11 +81,12 @@ class FoundItem extends Model
     {
         return $q
             ->when($f['q'] ?? null, function ($q, $term) {
-                $like = '%'.mb_strtolower(addcslashes($term, '%_\\')).'%';
+                // "!" dipakai sebagai escape karena "\\" membuat PDO PostgreSQL salah membaca parameter.
+                $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($term)).'%';
                 $q->where(fn ($w) => $w
-                    ->whereRaw("lower(title) like ? escape '\\'", [$like])
-                    ->orWhereRaw("lower(coalesce(description, '')) like ? escape '\\'", [$like])
-                    ->orWhereRaw("lower(coalesce(brand, '')) like ? escape '\\'", [$like]));
+                    ->whereRaw("lower(title) like ? escape '!'", [$like])
+                    ->orWhereRaw("lower(coalesce(description, '')) like ? escape '!'", [$like])
+                    ->orWhereRaw("lower(coalesce(brand, '')) like ? escape '!'", [$like]));
             })
             ->when($f['category'] ?? null, fn ($q, $v) => $q->where('category_id', $v))
             ->when($f['faculty'] ?? null, fn ($q, $v) => $q->whereHas('location', fn ($l) => $l->where('faculty_id', $v)))
