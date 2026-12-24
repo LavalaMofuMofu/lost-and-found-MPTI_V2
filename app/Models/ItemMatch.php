@@ -14,6 +14,8 @@ class ItemMatch extends Model
 
     protected $casts = ['score' => 'float', 'score_detail' => 'array'];
 
+    protected $attributes = ['status' => 'SUGGESTED'];
+
     public function lostReport(): BelongsTo
     {
         return $this->belongsTo(LostReport::class);

@@ -10,6 +10,8 @@ class LostReport extends Model
 {
     protected $guarded = ['id'];
 
+    protected $attributes = ['status' => 'OPEN'];
+
     protected $hidden = ['access_token_hash', 'contact_info'];
 
     protected $casts = ['lost_at' => 'datetime', 'contact_info' => 'encrypted'];
