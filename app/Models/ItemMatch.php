@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/** Tabel "matches"; nama kelas dibedakan karena "match" adalah kata kunci PHP. */
+class ItemMatch extends Model
+{
+    protected $table = 'matches';
+
+    protected $guarded = ['id'];
+
+    protected $casts = ['score' => 'float', 'score_detail' => 'array'];
+
+    public function lostReport(): BelongsTo
+    {
+        return $this->belongsTo(LostReport::class);
+    }
+
+    public function foundItem(): BelongsTo
+    {
+        return $this->belongsTo(FoundItem::class);
+    }
+}
