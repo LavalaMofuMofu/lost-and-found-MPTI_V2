@@ -1,0 +1,1 @@
+<x-layout wide title="Masa simpan"><x-header :back="route('admin.dashboard')" title="Masa simpan" sub="Barang dengan sisa waktu 14 hari atau kurang. Pelepasan hanya bisa dicatat setelah lewat masa simpan."/>@error('method')<p class="error">{{ $message }}</p>@enderror @include('partials.expiring', ['items' => $items, 'action' => true])</x-layout>
