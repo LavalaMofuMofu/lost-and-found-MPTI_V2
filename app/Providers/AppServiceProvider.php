@@ -2,23 +2,20 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
-    public function register(): void
-    {
-        //
-    }
-
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        //
+        Paginator::defaultView('partials.pagination');
+
+        RateLimiter::for('laporan', fn (Request $r) => Limit::perMinute((int) config('lostfound.report_limit'))->by($r->ip()));
+        RateLimiter::for('masuk', fn (Request $r) => Limit::perMinute(5)->by(mb_strtolower((string) $r->input('email')).'|'.$r->ip()));
+        RateLimiter::for('tiket', fn (Request $r) => Limit::perMinute(20)->by($r->ip()));
     }
 }

@@ -27,4 +27,16 @@ class User extends Authenticatable
     {
         return $this->role === 'admin';
     }
+
+    /** Satpam hanya memproses barang di posnya; admin di semua pos. */
+    public function canProcess(FoundItem $item): bool
+    {
+        return $this->isAdmin()
+            || ($this->role === 'satpam' && $this->drop_point_id !== null && $this->drop_point_id === $item->drop_point_id);
+    }
+
+    public function home(): string
+    {
+        return $this->role === 'pimpinan' ? route('admin.dashboard') : route('staff.dashboard');
+    }
 }
