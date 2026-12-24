@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Claim;
 use App\Models\LostReport;
 use App\Services\MatchingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,5 +36,19 @@ class RegressionTest extends TestCase
         $item->update(['status' => 'EXPIRED']);
         $this->get("/tiket/{$code}")->assertOk()->assertDontSee('Dompet kulit cokelat')->assertSee('Belum ada yang mirip');
         $this->actingAs($this->staff('satpam.ft'))->get('/petugas/pencocokan')->assertSee('Tidak ada yang perlu ditinjau');
+    }
+
+    public function test_def04_laporan_orang_lain_dibuka_lagi_bila_barang_ternyata_milik_pengklaim_lain(): void
+    {
+        $item = $this->availableItem();
+        $report = $this->lostReport();
+        $this->actingAs($this->staff('satpam.ft'))->post('/petugas/pencocokan/'.$report->matches()->sole()->id, ['decision' => 'cocok']);
+        auth()->logout();
+        $this->flushSession();
+        $this->post("/barang/{$item->code}/klaim", ['claimant_name' => 'Pemilik Lain', 'claimant_contact' => '081299999999', 'claimed_attributes' => 'Ada foto dua anak kecil']);
+        $claim = Claim::sole();
+        $this->actingAs($this->staff('satpam.ft'))->post("/petugas/klaim/{$claim->code}/putuskan", ['decision' => 'terima']);
+        $this->post("/petugas/klaim/{$claim->code}/serah-terima", ['photo' => $this->photo()]);
+        $this->assertSame('OPEN', $report->fresh()->status);
     }
 }

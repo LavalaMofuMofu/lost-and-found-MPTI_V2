@@ -128,8 +128,7 @@ class ClaimService
             Claim::where('found_item_id', $item->id)->where('status', 'CLAIM_SUBMITTED')
                 ->update(['status' => 'REJECTED', 'verification_note' => 'Barang sudah diserahkan kepada pemilik yang terverifikasi.']);
 
-            $reportIds = ItemMatch::where('found_item_id', $item->id)->where('status', 'CONFIRMED')->pluck('lost_report_id');
-            LostReport::whereIn('id', $reportIds->push($claim->lost_report_id)->filter())->update(['status' => 'RETURNED']);
+            $this->closeReports($claim, $item);
             ItemMatch::where('found_item_id', $item->id)->where('status', 'SUGGESTED')->delete();
             AuditLog::record('serah_terima.selesai', $handover, $user->id);
 
@@ -148,6 +147,17 @@ class ClaimService
         return hash_equals($h->receipt_hash, self::receiptHash(
             $h->claim, $h->claim->foundItem, $h->handed_by, $h->handed_at->getTimestamp(), $h->photo_hash
         ));
+    }
+
+    /** Laporan milik pengklaim ditutup; laporan orang lain yang sempat dicocokkan dibuka lagi. */
+    private function closeReports(Claim $claim, FoundItem $item): void
+    {
+        $ids = ItemMatch::where('found_item_id', $item->id)->where('status', 'CONFIRMED')->pluck('lost_report_id')->push($claim->lost_report_id)->filter();
+        $phone = fn (string $v) => preg_replace('/^(\+?62|0)/', '', $v);
+        foreach (LostReport::whereIn('id', $ids)->get() as $report) {
+            $own = $report->id === $claim->lost_report_id || $phone($report->contact_info) === $phone($claim->claimant_contact);
+            $report->update(['status' => $own ? 'RETURNED' : 'OPEN']);
+        }
     }
 
     private function assertReady(Claim $claim): void
