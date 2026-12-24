@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\PublicApiController;
+use App\Http\Controllers\Api\StaffApiController;
 use Illuminate\Support\Facades\Route;
 
 // Semua rute di bawah /api/v1. Kontrak lengkap: docs/openapi.yaml
@@ -15,4 +16,18 @@ Route::middleware('throttle:laporan')->group(function () {
     Route::post('found-items', [PublicApiController::class, 'storeFound']);
     Route::post('lost-reports', [PublicApiController::class, 'storeLost']);
     Route::post('claims', [PublicApiController::class, 'storeClaim']);
+});
+
+Route::post('auth/login', [StaffApiController::class, 'login'])->middleware('throttle:masuk');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('auth/logout', [StaffApiController::class, 'logout']);
+
+    Route::middleware('role:satpam,admin')->prefix('staff')->group(function () {
+        Route::patch('found-items/{item}/receive', [StaffApiController::class, 'receive']);
+        Route::get('claims', [StaffApiController::class, 'claims']);
+        Route::get('claims/{claim}', [StaffApiController::class, 'claim']);
+        Route::post('claims/{claim}/verify', [StaffApiController::class, 'verify']);
+        Route::post('claims/{claim}/handover', [StaffApiController::class, 'handover']);
+    });
 });
