@@ -1,0 +1,3 @@
+<x-layout title="QR {{ $pos->name }}"><x-header :back="route('admin.master')" title="QR code pos"/>
+    <div class="card p-10 text-center"><p class="text-xl text-soft">Menemukan atau kehilangan barang?</p><p class="mt-1 text-4xl font-bold tracking-tight">Pindai di sini</p><div class="mx-auto mt-6 w-64 [&_svg]:h-auto [&_svg]:w-full" role="img" aria-label="QR code menuju {{ $url }}">{!! $svg !!}</div><p class="mt-6 text-xl font-bold">{{ $pos->name }}</p><p class="mt-1 break-all text-xs text-soft">{{ $url }}</p></div>
+    <button type="button" onclick="print()" class="btn-ink no-print mt-6 w-full">Cetak poster</button></x-layout>
