@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'required' => 'Kolom :attribute wajib diisi.',
+    'required_if' => 'Kolom :attribute wajib diisi.',
+    'string' => 'Kolom :attribute harus berupa teks.',
+    'email' => 'Format :attribute tidak valid.',
+    'unique' => ':Attribute sudah dipakai.',
+    'exists' => 'Pilihan :attribute tidak tersedia.',
+    'in' => 'Pilihan :attribute tidak tersedia.',
+    'integer' => 'Kolom :attribute harus berupa angka.',
+    'digits' => ':Attribute harus :digits angka.',
+    'date' => 'Format :attribute tidak valid.',
+    'after' => ':Attribute terlalu lama.',
+    'before_or_equal' => ':Attribute tidak boleh di masa depan.',
+    'mimes' => 'Format berkas tidak didukung, silakan gunakan foto JPG atau PNG.',
+    'file' => 'Berkas gagal diunggah. Coba lagi.',
+    'uploaded' => 'Berkas gagal diunggah. Ukuran maksimal 5 MB.',
+    'prohibited' => 'Formulir tidak dapat dikirim.',
+    'regex' => 'Format :attribute tidak valid.',
+    'between' => ['numeric' => 'Isi :attribute antara :min dan :max.'],
+    'min' => ['string' => 'Kolom :attribute minimal :min karakter.'],
+    'max' => ['string' => 'Kolom :attribute maksimal :max karakter.', 'file' => 'Ukuran berkas maksimal 5 MB.'],
+    'password' => ['letters' => 'Kolom :attribute harus memuat huruf.', 'numbers' => 'Kolom :attribute harus memuat angka.'],
+    'attributes' => ['email' => 'email', 'photo' => 'foto', 'note' => 'catatan', 'role' => 'peran', 'method' => 'cara pelepasan', 'token' => 'token'],
+];
