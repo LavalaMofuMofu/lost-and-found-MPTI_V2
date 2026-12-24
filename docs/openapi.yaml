@@ -1,0 +1,173 @@
+openapi: 3.0.3
+info:
+  title: API Lost and Found Kampus
+  version: 0.9.0
+  description: Kontrak REST API prototipe Kelompok 7. Galat memakai bentuk {message, errors}.
+servers:
+  - url: http://localhost:8000/api/v1
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer}
+  parameters:
+    code: {name: code, in: path, required: true, schema: {type: string}}
+paths:
+  /found-items:
+    get:
+      tags: [Publik]
+      summary: "Katalog dengan filter q, category, faculty, status, from, to, page, per_page"
+      responses:
+        '200': {description: Berhasil}
+    post:
+      tags: [Publik]
+      summary: "Lapor barang temuan (multipart); mengembalikan code dan drop_off_token"
+      responses:
+        '201': {description: Berhasil}
+        '422': {description: Isian tidak valid}
+  /found-items/{code}:
+    parameters:
+      - $ref: '#/components/parameters/code'
+    get:
+      tags: [Publik]
+      summary: "Detail barang tanpa ciri rahasia"
+      responses:
+        '200': {description: Berhasil}
+  /lost-reports:
+    post:
+      tags: [Publik]
+      summary: "Lapor barang hilang; mengembalikan code dan access_token"
+      responses:
+        '201': {description: Berhasil}
+        '422': {description: Isian tidak valid}
+  /lost-reports/{code}:
+    parameters:
+      - $ref: '#/components/parameters/code'
+    get:
+      tags: [Publik]
+      summary: "Status laporan dan kandidat; token dikirim lewat header X-Ticket-Token"
+      responses:
+        '200': {description: Berhasil}
+  /claims:
+    post:
+      tags: [Publik]
+      summary: "Ajukan klaim; mengembalikan code dan access_token"
+      responses:
+        '201': {description: Berhasil}
+        '422': {description: Isian tidak valid}
+  /drop-points:
+    get:
+      tags: [Publik]
+      summary: "Daftar pos aktif"
+      responses:
+        '200': {description: Berhasil}
+  /auth/login:
+    post:
+      tags: [Publik]
+      summary: "Masuk; mengembalikan token Bearer berlaku 12 jam"
+      responses:
+        '200': {description: Berhasil}
+        '422': {description: Isian tidak valid}
+  /auth/logout:
+    post:
+      tags: [Staf]
+      summary: "Mencabut token"
+      security: [{bearer: []}]
+      responses:
+        '200': {description: Berhasil}
+        '401': {description: Belum masuk}
+        '403': {description: Tidak punya akses}
+        '422': {description: Isian tidak valid}
+  /staff/found-items/{code}/receive:
+    parameters:
+      - $ref: '#/components/parameters/code'
+    patch:
+      tags: [Staf]
+      summary: "Terima barang dengan token dan storage_rack"
+      security: [{bearer: []}]
+      responses:
+        '200': {description: Berhasil}
+        '401': {description: Belum masuk}
+        '403': {description: Tidak punya akses}
+        '422': {description: Isian tidak valid}
+  /staff/claims:
+    get:
+      tags: [Staf]
+      summary: "Daftar klaim di pos petugas"
+      security: [{bearer: []}]
+      responses:
+        '200': {description: Berhasil}
+        '401': {description: Belum masuk}
+        '403': {description: Tidak punya akses}
+  /staff/claims/{code}:
+    parameters:
+      - $ref: '#/components/parameters/code'
+    get:
+      tags: [Staf]
+      summary: "Detail klaim beserta kedua ciri"
+      security: [{bearer: []}]
+      responses:
+        '200': {description: Berhasil}
+        '401': {description: Belum masuk}
+        '403': {description: Tidak punya akses}
+  /staff/claims/{code}/verify:
+    parameters:
+      - $ref: '#/components/parameters/code'
+    post:
+      tags: [Staf]
+      summary: "decision: terima atau tolak; note wajib bila tolak"
+      security: [{bearer: []}]
+      responses:
+        '200': {description: Berhasil}
+        '401': {description: Belum masuk}
+        '403': {description: Tidak punya akses}
+        '422': {description: Isian tidak valid}
+  /staff/claims/{code}/handover:
+    parameters:
+      - $ref: '#/components/parameters/code'
+    post:
+      tags: [Staf]
+      summary: "Foto pengambil (multipart); mengembalikan receipt_hash"
+      security: [{bearer: []}]
+      responses:
+        '201': {description: Berhasil}
+        '401': {description: Belum masuk}
+        '403': {description: Tidak punya akses}
+        '422': {description: Isian tidak valid}
+  /admin/dashboard:
+    get:
+      tags: [Admin]
+      summary: "Statistik dan recovery rate"
+      security: [{bearer: []}]
+      responses:
+        '200': {description: Berhasil}
+        '401': {description: Belum masuk}
+        '403': {description: Tidak punya akses}
+  /admin/retention/expiring:
+    get:
+      tags: [Admin]
+      summary: "Barang mendekati atau lewat masa simpan"
+      security: [{bearer: []}]
+      responses:
+        '200': {description: Berhasil}
+        '401': {description: Belum masuk}
+        '403': {description: Tidak punya akses}
+  /admin/found-items/{code}/dispose:
+    parameters:
+      - $ref: '#/components/parameters/code'
+    post:
+      tags: [Admin]
+      summary: "method: dihibahkan atau dimusnahkan"
+      security: [{bearer: []}]
+      responses:
+        '201': {description: Berhasil}
+        '401': {description: Belum masuk}
+        '403': {description: Tidak punya akses}
+        '422': {description: Isian tidak valid}
+  /admin/audit-logs:
+    get:
+      tags: [Admin]
+      summary: "Jejak audit"
+      security: [{bearer: []}]
+      responses:
+        '200': {description: Berhasil}
+        '401': {description: Belum masuk}
+        '403': {description: Tidak punya akses}
