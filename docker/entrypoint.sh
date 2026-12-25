@@ -27,4 +27,8 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
+# Ensure Apache (www-data) owns runtime files
+chown -R www-data:www-data storage bootstrap/cache database 2>/dev/null || true
+chmod -R 775 storage bootstrap/cache 2>/dev/null || true
+
 exec apache2-foreground
