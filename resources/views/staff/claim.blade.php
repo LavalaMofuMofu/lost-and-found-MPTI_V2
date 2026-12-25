@@ -26,13 +26,13 @@
                     <img x-show="shot" x-cloak :src="shot" alt="Hasil foto" class="absolute inset-0 h-full w-full object-cover">
                     <p x-show="!live && !shot" class="relative max-w-xs px-6 text-center font-medium" x-text="message"></p>
                 </div>
-                <input type="file" name="photo" accept="image/*" capture="user" x-ref="file" class="sr-only" id="handover-photo" @change="fromFile($event)" aria-label="Unggah foto serah-terima">
+                <input type="file" name="photo" accept="image/*" x-ref="file" class="sr-only" id="handover-photo" @change="fromFile($event)" aria-label="Unggah foto serah-terima">
                 @error('photo')<p class="error">{{ $message }}</p>@enderror
                 <p class="error" x-show="needPhoto" x-cloak role="alert">Ambil foto dulu sebelum menyerahkan barang.</p>
                 <div class="mt-5 flex flex-wrap gap-3">
                     <button type="button" class="btn-soft" x-show="live && !shot" @click="snap()"><x-icon name="camera"/>Ambil foto</button>
                     <button type="button" class="btn-soft" x-show="shot" x-cloak @click="retake()">Ulangi foto</button>
-                    <label for="handover-photo" class="btn-soft cursor-pointer" x-show="!live">Unggah foto</label>
+                    <label for="handover-photo" class="btn-soft cursor-pointer" x-show="!shot">Unggah foto</label>
                     <button class="btn-ink" @click="if (!shot) { $event.preventDefault(); needPhoto = true }">Serahkan barang</button>
                 </div>
             </form>

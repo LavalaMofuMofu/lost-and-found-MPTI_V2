@@ -82,7 +82,7 @@ class StaffApiController extends Controller
     public function handover(Request $request, Claim $claim, ClaimService $claims): JsonResponse
     {
         $this->ensurePost($request, $claim->foundItem);
-        $data = $request->validate(['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'], 'notes' => ['nullable', 'string', 'max:500']]);
+        $data = $request->validate(['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:15360'], 'notes' => ['nullable', 'string', 'max:500']]);
         $h = $claims->handover($claim, $request->file('photo'), $data['notes'] ?? null, $request->user());
 
         return response()->json(['data' => ['claim' => $claim->code, 'receipt_hash' => $h->receipt_hash, 'handed_at' => $h->handed_at->toIso8601String()]], 201);

@@ -65,7 +65,7 @@ class ClaimController extends Controller
     {
         $this->ensurePost($request, $claim);
         $data = $request->validate(
-            ['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'], 'notes' => ['nullable', 'string', 'max:500']],
+            ['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:15360'], 'notes' => ['nullable', 'string', 'max:500']],
             ['photo.required' => 'Foto pengambil wajib ada sebelum barang diserahkan.'],
         );
         $this->claims->handover($claim, $request->file('photo'), $data['notes'] ?? null, $request->user());

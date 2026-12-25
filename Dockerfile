@@ -1,6 +1,6 @@
 FROM php:8.3-apache
 
-# Install system dependencies & PHP extensions (PostgreSQL, SQLite, GD, ZIP)
+# Install system dependencies & PHP extensions (PostgreSQL, SQLite, GD + WebP, ZIP)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     unzip \
@@ -9,10 +9,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpng-dev \
     libjpeg62-turbo-dev \
     libfreetype6-dev \
+    libwebp-dev \
     libzip-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j$(nproc) pdo pdo_pgsql pdo_sqlite gd zip \
     && rm -rf /var/lib/apt/lists/*
+
+# Increase PHP upload & memory limits (default php:8.3-apache is only 2M!)
+RUN { \
+    echo "upload_max_filesize=20M"; \
+    echo "post_max_size=25M"; \
+    echo "memory_limit=256M"; \
+    echo "max_execution_time=60"; \
+} > /usr/local/etc/php/conf.d/uploads.ini
 
 # Enable Apache mod_rewrite, listen on port 7860 (Hugging Face Spaces default), & point DocumentRoot to public/
 RUN a2enmod rewrite
