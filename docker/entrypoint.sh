@@ -1,19 +1,13 @@
 #!/usr/bin/env bash
 set -e
 
-# Configure Apache to listen on Render's PORT (defaults to 8080)
-PORT="${PORT:-8080}"
-sed -i "s/Listen 80/Listen ${PORT}/g" /etc/apache2/ports.conf
-sed -i "s/:80/:${PORT}/g" /etc/apache2/sites-available/000-default.conf
-
 # Ensure SQLite file exists if DB_CONNECTION=sqlite
 if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
     mkdir -p database
     touch database/database.sqlite
-    chown -R www-data:www-data database
 fi
 
-# Link public storage
+# Link public storage if missing
 php artisan storage:link --force || true
 
 # Run database migrations
@@ -32,8 +26,5 @@ fi
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
-
-# Ensure permissions remain writable by Apache
-chown -R www-data:www-data storage bootstrap/cache
 
 exec apache2-foreground
