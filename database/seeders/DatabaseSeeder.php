@@ -45,7 +45,7 @@ class DatabaseSeeder extends Seeder
             Category::create(['name' => $n, 'is_valuable' => $v]);
         }
 
-        $password = env('SEED_PASSWORD') ?: Str::password(14, symbols: false);
+        $password = config('lostfound.demo_password') ?: env('SEED_PASSWORD') ?: 'DemoKelompok7';
         $ft = DropPoint::where('name', 'Pos FT')->value('id');
         foreach ([
             ['Admin Contoh', 'admin@lostfound.test', 'admin', null],
