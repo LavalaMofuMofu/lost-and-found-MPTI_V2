@@ -14,7 +14,7 @@ use App\Support\Ticket;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 
-/** Seluruh nama, nomor, dan barang di sini fiktif. */
+/** Seluruh nama, nomor, dan barang di sini fiktif. Sumber foto barang: foto/SUMBER.md. */
 class DemoSeeder extends Seeder
 {
     public function run(): void
@@ -57,7 +57,8 @@ class DemoSeeder extends Seeder
             ]);
             if ($art) {
                 $path = "items/contoh-{$art}.jpg";
-                Storage::disk('public')->put($path, DemoArt::render($art, $color));
+                $photo = __DIR__."/foto/{$art}.jpg";
+                Storage::disk('public')->put($path, is_file($photo) ? file_get_contents($photo) : DemoArt::render($art, $color));
                 $item->photos()->create(['path' => $path]);
             }
         }
