@@ -73,7 +73,7 @@ class ClaimController extends Controller
         return redirect()->route('staff.claim.receipt', $claim);
     }
 
-    public function receipt(Request $request, Claim $claim): View
+    public function receipt(Request $request, Claim $claim, PhotoService $photos): View
     {
         $this->ensurePost($request, $claim);
         $claim->load(['foundItem.dropPoint', 'foundItem.category', 'handover.officer']);
@@ -84,7 +84,8 @@ class ClaimController extends Controller
             'claim' => $claim,
             'handover' => $handover,
             'intact' => $this->claims->receiptIsIntact($handover),
-            'photoUrl' => URL::temporarySignedRoute('staff.claim.photo', now()->addMinutes(5), $claim),
+            'photoUrl' => $photos->hasClaimantPhoto($handover->claimant_photo_path)
+                ? URL::temporarySignedRoute('staff.claim.photo', now()->addMinutes(5), $claim) : null,
         ]);
     }
 
@@ -92,6 +93,7 @@ class ClaimController extends Controller
     {
         $this->ensurePost($request, $claim);
         $handover = $claim->handover ?? abort(404);
+        abort_unless($photos->hasClaimantPhoto($handover->claimant_photo_path), 404);
         AuditLog::record('foto_pengambil.dilihat', $handover);
 
         return response($photos->readClaimantPhoto($handover->claimant_photo_path), 200, [

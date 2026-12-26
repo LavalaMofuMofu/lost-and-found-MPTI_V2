@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AuditLog;
 use App\Models\Disposal;
 use App\Models\FoundItem;
+use App\Models\Handover;
 use App\Models\LostReport;
 use App\Models\User;
 use Illuminate\Support\Collection;
@@ -17,7 +18,9 @@ class RetentionService
 
     public const WARNING_DAYS = 14;
 
-    /** @return array{cancelled: int, expired: int} */
+    public function __construct(private PhotoService $photos) {}
+
+    /** @return array{cancelled: int, expired: int, photos: int} */
     public function runDaily(): array
     {
         return [
@@ -25,7 +28,22 @@ class RetentionService
                 ->where('created_at', '<', now()->subDays(self::DROP_OFF_DAYS))->update(['status' => 'CANCELLED']),
             'expired' => FoundItem::whereIn('status', ['AVAILABLE', 'MATCHED'])
                 ->where('expires_at', '<', now())->update(['status' => 'EXPIRED']),
+            'photos' => $this->deleteOldPhotos(),
         ];
+    }
+
+    /** Berita acara dan sidik foto tetap disimpan; hanya fotonya yang dihapus. */
+    private function deleteOldPhotos(): int
+    {
+        $deleted = 0;
+        foreach (Handover::where('handed_at', '<', now()->subDays(config('lostfound.claimant_photo_days')))->lazyById() as $handover) {
+            if ($this->photos->deleteClaimantPhoto($handover->claimant_photo_path)) {
+                AuditLog::record('foto_pengambil.dihapus', $handover);
+                $deleted++;
+            }
+        }
+
+        return $deleted;
     }
 
     public function expiring(): Collection

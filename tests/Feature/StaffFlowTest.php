@@ -97,6 +97,23 @@ class StaffFlowTest extends TestCase
     }
 
     #[Group('antarmuka')]
+    public function test_foto_pengambil_dihapus_setelah_batas_simpan(): void
+    {
+        $claim = $this->claim($this->availableItem());
+        $this->actingAs($this->staff('satpam.ft'))->post("/petugas/klaim/{$claim->code}/putuskan", ['decision' => 'terima']);
+        $this->post("/petugas/klaim/{$claim->code}/serah-terima", ['photo' => $this->photo()]);
+        $h = Handover::sole();
+        $h->update(['handed_at' => now()->subDays(364)]);
+        $this->artisan('lostfound:harian');
+        Storage::disk('local')->assertExists($h->claimant_photo_path);
+        $h->update(['handed_at' => now()->subDays(366)]);
+        $this->artisan('lostfound:harian');
+        Storage::disk('local')->assertMissing($h->claimant_photo_path);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'foto_pengambil.dihapus']);
+        $this->get("/petugas/klaim/{$claim->code}/berita-acara")->assertOk()->assertSee('Foto sudah dihapus');
+    }
+
+    #[Group('antarmuka')]
     public function test_foto_pengambil_hanya_lewat_tautan_bertanda_tangan(): void
     {
         $item = $this->availableItem();

@@ -1,6 +1,6 @@
 <x-layout title="Berita acara {{ $claim->code }}">
     <x-header :back="route('staff.claim', $claim)" title="Berita acara serah-terima"/>
-    <div class="card overflow-hidden"><img src="{{ $photoUrl }}" alt="Foto serah-terima dengan tanda air" class="w-full bg-mist">
+    <div class="card overflow-hidden">@if ($photoUrl)<img src="{{ $photoUrl }}" alt="Foto serah-terima dengan tanda air" class="w-full bg-mist">@else<p class="hatch px-7 py-12 text-center font-semibold">Foto sudah dihapus karena melewati batas simpan</p>@endif
         <dl class="grid grid-cols-2 gap-5 p-7">
             <div><dt class="dt">Barang</dt><dd class="dd">{{ $claim->foundItem->title }}</dd></div><div><dt class="dt">Kode temuan</dt><dd class="dd">{{ $claim->foundItem->code }}</dd></div>
             <div><dt class="dt">Diterima oleh</dt><dd class="dd">{{ $claim->claimant_name }}</dd></div><div><dt class="dt">Nomor klaim</dt><dd class="dd">{{ $claim->code }}</dd></div>

@@ -37,6 +37,16 @@ class PhotoService
         return base64_decode(Crypt::decryptString(Storage::disk('local')->get($path)));
     }
 
+    public function hasClaimantPhoto(string $path): bool
+    {
+        return Storage::disk('local')->exists($path);
+    }
+
+    public function deleteClaimantPhoto(string $path): bool
+    {
+        return $this->hasClaimantPhoto($path) && Storage::disk('local')->delete($path);
+    }
+
     private function scaled(string $bytes, int $max): GdImage
     {
         $size = @getimagesizefromstring($bytes);
