@@ -10,3 +10,4 @@ Artisan::command('lostfound:harian', function (RetentionService $retention) {
 })->purpose('Batalkan laporan yang tidak diantar 3 hari dan tandai barang yang lewat masa simpan');
 
 Schedule::command('lostfound:harian')->dailyAt('01:00');
+Schedule::exec('bash '.base_path('scripts/backup.sh'))->dailyAt('02:00');
