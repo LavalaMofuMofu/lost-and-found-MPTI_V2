@@ -61,6 +61,17 @@ class RegressionTest extends TestCase
         $this->assertStringContainsString("\nAPP_DEBUG=false\n", file_get_contents(base_path('.env.example')));
     }
 
+    #[Group('antarmuka')]
+    public function test_def07_hari_lewat_masa_simpan_tidak_kelebihan_satu(): void
+    {
+        $item = $this->availableItem();
+        $admin = $this->staff('admin');
+        $item->update(['expires_at' => now()->subDays(6)->subHours(2), 'status' => 'EXPIRED']);
+        $this->actingAs($admin)->get('/admin/retensi')->assertSee('Lewat 6 hari');
+        $item->update(['expires_at' => now()->addDays(8)->addHours(23), 'status' => 'AVAILABLE']);
+        $this->actingAs($admin)->get('/admin/retensi')->assertSee('Sisa 8 hari');
+    }
+
     public function test_tautan_memakai_https_di_belakang_proxy(): void
     {
         $this->get('/masuk-tidak-ada', ['X-Forwarded-Proto' => 'https']);
