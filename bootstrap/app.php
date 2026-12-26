@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias(['role' => EnsureRole::class]);
         $middleware->append(SecurityHeaders::class);
+        // Di Railway aplikasi berada di belakang proxy; tanpa ini tautan memakai http, bukan https.
+        $middleware->trustProxies(at: '*');
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn (Request $r) => $r->user()->home());
     })

@@ -53,6 +53,12 @@ class RegressionTest extends TestCase
         $this->assertSame('OPEN', $report->fresh()->status);
     }
 
+    public function test_tautan_memakai_https_di_belakang_proxy(): void
+    {
+        $this->get('/masuk-tidak-ada', ['X-Forwarded-Proto' => 'https']);
+        $this->assertTrue(request()->isSecure());
+    }
+
     public function test_foto_sampai_15_mb_diterima_dan_lebih_dari_itu_ditolak(): void
     {
         $photo = fn (int $mb) => UploadedFile::fake()->image('b.jpg', 60, 60)->size($mb * 1024);
