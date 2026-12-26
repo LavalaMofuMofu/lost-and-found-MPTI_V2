@@ -1,26 +1,66 @@
 // Komponen Alpine: kompresi foto di browser, draf formulir, dan kamera serah-terima.
 const LIMIT = 1024 * 1024;
+const MAX_INPUT = 15 * LIMIT;
+
+async function decodeImage(source) {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      return await createImageBitmap(source, { imageOrientation: 'from-image' });
+    } catch {
+      try {
+        return await createImageBitmap(source);
+      } catch { /* lanjut ke fallback <img> */ }
+    }
+  }
+  const url = URL.createObjectURL(source);
+  try {
+    return await new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Format tidak didukung'));
+      img.src = url;
+    });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
 async function compress(source, name = 'foto.jpg') {
-  const bitmap = await createImageBitmap(source, { imageOrientation: 'from-image' });
-  for (const [side, quality] of [[1600, 0.82], [1280, 0.75], [1024, 0.68], [800, 0.6]]) {
-    const ratio = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bitmap.width * ratio);
-    canvas.height = Math.round(bitmap.height * ratio);
-    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', quality));
-    if (blob && blob.size <= LIMIT) return new File([blob], name, { type: 'image/jpeg' });
+  const bitmap = await decodeImage(source);
+  const bw = bitmap.width || bitmap.naturalWidth;
+  const bh = bitmap.height || bitmap.naturalHeight;
+  try {
+    for (const [side, quality] of [[1600, 0.82], [1280, 0.75], [1024, 0.68], [800, 0.6], [640, 0.52]]) {
+      const ratio = Math.min(1, side / Math.max(bw, bh));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bw * ratio));
+      canvas.height = Math.max(1, Math.round(bh * ratio));
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', quality));
+      if (blob && blob.size <= LIMIT) return new File([blob], name, { type: 'image/jpeg' });
+    }
+  } finally {
+    if (typeof bitmap.close === 'function') bitmap.close();
   }
   throw new Error('Foto terlalu besar');
 }
 
 function setFile(input, file) {
-  const dt = new DataTransfer();
-  dt.items.add(file);
-  input.files = dt.files;
+  if (typeof DataTransfer === 'undefined') return false;
+  try {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+    return input.files.length > 0;
+  } catch {
+    return false;
+  }
 }
 
+const isSupportedUpload = (file) => /^image\/(jpe?g|png|webp)$/i.test(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name || '');
 const size = (n) => (n > LIMIT ? `${(n / LIMIT).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const draftKey = (k) => `draf-${k}`;
 
@@ -34,15 +74,27 @@ document.addEventListener('alpine:init', () => {
       const file = input.files[0];
       if (!file) return;
       this.error = ''; this.info = ''; this.preview = null;
-      if (file.size > 5 * LIMIT) { this.error = 'Ukuran foto maksimal 5 MB.'; input.value = ''; return; }
+      if (file.size > MAX_INPUT) { this.error = 'Ukuran foto maksimal 15 MB.'; input.value = ''; return; }
       try {
         const small = await compress(file);
-        setFile(input, small);
-        this.preview = URL.createObjectURL(small);
-        this.info = `Foto dikecilkan dari ${size(file.size)} menjadi ${size(small.size)}.`;
+        if (setFile(input, small)) {
+          this.preview = URL.createObjectURL(small);
+          this.info = `Foto dikecilkan dari ${size(file.size)} menjadi ${size(small.size)}.`;
+        } else if (isSupportedUpload(file)) {
+          this.preview = URL.createObjectURL(file);
+          this.info = `Foto siap dikirim (${size(file.size)}).`;
+        } else {
+          input.value = '';
+          this.error = 'Format berkas tidak didukung, silakan gunakan foto JPG, PNG, atau WebP.';
+        }
       } catch {
-        input.value = '';
-        this.error = 'Format berkas tidak didukung, silakan gunakan foto JPG atau PNG.';
+        if (isSupportedUpload(file) && file.size <= MAX_INPUT) {
+          this.preview = URL.createObjectURL(file);
+          this.info = `Foto siap dikirim (${size(file.size)}).`;
+        } else {
+          input.value = '';
+          this.error = 'Format berkas tidak didukung, silakan gunakan foto JPG, PNG, atau WebP.';
+        }
       }
     },
   }));
@@ -79,7 +131,7 @@ document.addEventListener('alpine:init', () => {
         this.$refs.video.srcObject = this.stream;
         this.live = true;
       } catch {
-        this.message = 'Kamera peramban tidak aktif. Unggah foto dari ponsel dinas.';
+        this.message = 'Kamera peramban tidak aktif. Unggah foto dari perangkat.';
       }
     },
     stop() { this.stream?.getTracks().forEach((t) => t.stop()); },
@@ -99,7 +151,18 @@ document.addEventListener('alpine:init', () => {
     async fromFile(e) {
       const file = e.target.files[0];
       if (!file) return;
-      try { await this.use(file); } catch { e.target.value = ''; this.message = 'Foto tidak dapat dibaca. Gunakan JPG atau PNG.'; }
+      if (file.size > MAX_INPUT) { e.target.value = ''; this.message = 'Ukuran foto maksimal 15 MB.'; return; }
+      try {
+        await this.use(file);
+      } catch {
+        if (isSupportedUpload(file)) {
+          this.shot = URL.createObjectURL(file);
+          this.needPhoto = false;
+        } else {
+          e.target.value = '';
+          this.message = 'Foto tidak dapat dibaca. Gunakan JPG, PNG, atau WebP.';
+        }
+      }
     },
     retake() { this.shot = null; this.$refs.file.value = ''; },
   }));

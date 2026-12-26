@@ -6,7 +6,7 @@
         <span x-show="!preview" class="btn bg-white shadow-card"><x-icon name="camera"/>Ambil atau pilih foto</span>
         <input type="file" name="photo" accept="image/*" class="absolute inset-0 cursor-pointer opacity-0" aria-labelledby="photo-label" @change="pick($event)" required>
     </label>
-    <p class="hint" x-text="info || @js($hint ?? 'JPG atau PNG, maksimal 5 MB. Foto dikecilkan otomatis sebelum dikirim.')"></p>
+    <p class="hint" x-text="info || @js($hint ?? 'JPG, PNG, atau WebP, maksimal 15 MB. Foto dikecilkan otomatis sebelum dikirim.')"></p>
     <p class="error" x-show="error" x-text="error" x-cloak role="alert"></p>
     @error('photo')<p class="error">{{ $message }}</p>@enderror
 </div>

@@ -6,6 +6,7 @@ use App\Models\Claim;
 use App\Models\LostReport;
 use App\Services\MatchingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
@@ -50,5 +51,12 @@ class RegressionTest extends TestCase
         $this->actingAs($this->staff('satpam.ft'))->post("/petugas/klaim/{$claim->code}/putuskan", ['decision' => 'terima']);
         $this->post("/petugas/klaim/{$claim->code}/serah-terima", ['photo' => $this->photo()]);
         $this->assertSame('OPEN', $report->fresh()->status);
+    }
+
+    public function test_foto_sampai_15_mb_diterima_dan_lebih_dari_itu_ditolak(): void
+    {
+        $photo = fn (int $mb) => UploadedFile::fake()->image('b.jpg', 60, 60)->size($mb * 1024);
+        $this->post('/lapor/temuan', $this->foundPayload(['photo' => $photo(12)]))->assertSessionHasNoErrors();
+        $this->post('/lapor/temuan', $this->foundPayload(['photo' => $photo(16)]))->assertSessionHasErrors('photo');
     }
 }

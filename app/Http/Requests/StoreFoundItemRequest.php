@@ -24,7 +24,7 @@ class StoreFoundItemRequest extends FormRequest
             'hidden_attributes' => [Rule::requiredIf(fn () => (bool) Category::find((int) $this->input('category_id'))?->is_valuable), 'nullable', 'string', 'max:1000'],
             'finder_name' => ['nullable', 'string', 'max:100'],
             'finder_contact' => ['nullable', 'string', 'regex:/^(\+?62|0)8[0-9]{7,12}$/'],
-            'photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
             'website' => ['prohibited'], // honeypot: manusia tidak melihat kolom ini
         ];
     }
@@ -33,8 +33,8 @@ class StoreFoundItemRequest extends FormRequest
     {
         return [
             'photo.required' => 'Foto barang, nama barang, dan pos satpam tujuan wajib diisi.',
-            'photo.mimes' => 'Format berkas tidak didukung, silakan gunakan foto JPG atau PNG.',
-            'photo.max' => 'Ukuran foto maksimal 5 MB.',
+            'photo.mimes' => 'Format berkas tidak didukung, silakan gunakan foto JPG, PNG, atau WebP.',
+            'photo.max' => 'Ukuran foto maksimal 15 MB.',
             'hidden_attributes.required' => 'Ciri rahasia wajib diisi untuk barang berharga.',
             'finder_contact.regex' => 'Nomor WhatsApp tidak valid. Contoh: 081234567890.',
             'found_at.before_or_equal' => 'Waktu ditemukan tidak boleh di masa depan.',
