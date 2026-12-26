@@ -29,9 +29,9 @@ Buka http://localhost:8000. Kata sandi akun contoh muncul di terminal saat `migr
 
 Mengulang data dari awal: `php artisan migrate:fresh --seed`.
 
-### Memakai PostgreSQL
+### Memakai PostgreSQL atau MySQL
 
-Buat basis data kosong, lalu ubah `DB_CONNECTION=pgsql` dan isi `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` di `.env`.
+Buat basis data kosong, lalu ubah `DB_CONNECTION=pgsql` atau `mysql` dan isi `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` di `.env`.
 
 ## Mengubah tampilan
 
@@ -46,11 +46,13 @@ vendor/bin/phpunit --exclude-group antarmuka      # backend saja
 
 Tes dalam grup `antarmuka` membuka halaman web, jadi baru bisa lulus setelah berkas tampilan tersedia.
 
+Uji backup, pemulihan, dan beban dijelaskan di `docs/rilis-dan-pemulihan.md`.
+
 Hasil rinci uji pencocokan tersimpan di `storage/app/uji/pencocokan.txt`.
 
 ## Tugas terjadwal
 
-`php artisan lostfound:harian` membatalkan laporan yang tidak diantar dalam 3 hari dan menandai barang yang lewat masa simpan. Di server, jalankan lewat cron: `* * * * * php artisan schedule:run`.
+`php artisan lostfound:harian` membatalkan laporan yang tidak diantar dalam 3 hari, menandai barang yang lewat masa simpan, dan menghapus foto pengambil setelah 365 hari (`CLAIMANT_PHOTO_DAYS`). Di server, jalankan lewat cron: `* * * * * php artisan schedule:run`.
 
 ## Backend dan frontend
 
@@ -69,4 +71,4 @@ Backend berisi basis data, aturan bisnis, controller, REST API, dan tes. Fronten
 
 ## Keamanan
 
-Jangan mengunggah berkas `.env`. Kunci `APP_KEY` dipakai untuk mengenkripsi ciri rahasia dan foto pengambil. Kalau kunci itu hilang, data tersebut tidak bisa dibuka lagi.
+Di server, isi `APP_DEBUG=false`. Jangan mengunggah berkas `.env`. Kunci `APP_KEY` dipakai untuk mengenkripsi ciri rahasia dan foto pengambil. Kalau kunci itu hilang, data tersebut tidak bisa dibuka lagi.
