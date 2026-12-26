@@ -53,6 +53,14 @@ class RegressionTest extends TestCase
         $this->assertSame('OPEN', $report->fresh()->status);
     }
 
+    public function test_def05_error_api_tidak_membuka_isi_kode(): void
+    {
+        config(['app.debug' => false]);
+        $r = $this->getJson('/api/v1/lost-reports/HLG-XXXXX')->assertNotFound();
+        $this->assertSame(['message'], array_keys($r->json()));
+        $this->assertStringContainsString("\nAPP_DEBUG=false\n", file_get_contents(base_path('.env.example')));
+    }
+
     public function test_tautan_memakai_https_di_belakang_proxy(): void
     {
         $this->get('/masuk-tidak-ada', ['X-Forwarded-Proto' => 'https']);
