@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 set -e
 
-# Configure Apache port if Railway/platform provides a custom PORT (defaults to 7860)
-APP_PORT="${PORT:-7860}"
-if [ "${APP_PORT}" != "7860" ]; then
-    sed -i "s/Listen 7860/Listen ${APP_PORT}/g" /etc/apache2/ports.conf
-    sed -i "s/:7860/:${APP_PORT}/g" /etc/apache2/sites-available/000-default.conf
+# Listen on 7860 and also on platform PORT if Railway/host provides a different PORT (e.g. 8080)
+if [ -n "${PORT:-}" ] && [ "${PORT}" != "7860" ]; then
+    grep -q "^Listen ${PORT}$" /etc/apache2/ports.conf || echo "Listen ${PORT}" >> /etc/apache2/ports.conf
+    sed -i "s/<VirtualHost \*:7860>/<VirtualHost *:7860 *:${PORT}>/g" /etc/apache2/sites-available/000-default.conf
 fi
 
 # Ensure SQLite file exists if DB_CONNECTION=sqlite
