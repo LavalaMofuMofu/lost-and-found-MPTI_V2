@@ -7,6 +7,7 @@
             <div class="mt-7 flex flex-wrap gap-3">
                 <a href="{{ route('found.create') }}" class="btn-ink"><x-icon name="plus"/>Saya menemukan barang</a>
                 <a href="{{ route('lost.create') }}" class="btn-soft">Saya kehilangan barang</a>
+                <a href="{{ route('guide') }}" class="btn text-soft hover:bg-mist hover:text-ink"><x-icon name="book" class="h-5 w-5"/>Cara kerja</a>
             </div>
         </div>
         {{-- Tumpukan kantong: ringkasan status barang --}}

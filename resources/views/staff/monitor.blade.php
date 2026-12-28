@@ -2,7 +2,7 @@
     @php $max = max(1, collect($stats['monthly'])->max(fn ($m) => max($m['found'], $m['lost']))); $c = 2 * M_PI * 84; @endphp
     <h1><span class="big-label block">Tingkat pengembalian</span><span class="big-value block">{{ str_replace('.', ',', $stats['recovery_rate']) }}%</span></h1>
     <p class="mt-3 text-soft">{{ $stats['returned'] }} dari {{ $stats['found'] }} barang yang diterima pos sudah kembali. Target operasional 70%.</p>
-    @if (auth()->user()->isAdmin())<div class="mt-6 flex flex-wrap gap-3">@foreach ([['admin.retention', 'Masa simpan'], ['admin.users', 'Akun'], ['admin.master', 'Pos dan kategori'], ['admin.audit', 'Jejak audit']] as [$r, $l])<a class="btn-soft" href="{{ route($r) }}">{{ $l }}</a>@endforeach</div>@endif
+    @if (auth()->user()->isAdmin())<div class="mt-6 flex flex-wrap gap-3">@foreach ([['admin.retention', 'Masa simpan'], ['admin.users', 'Akun'], ['admin.master', 'Pos dan kategori'], ['admin.audit', 'Jejak audit'], ['guide', 'Panduan']] as [$r, $l])<a class="btn-soft" href="{{ route($r) }}">{{ $l }}</a>@endforeach</div>@endif
     <div class="mt-10 grid gap-5 lg:grid-cols-[340px_1fr]">
         <section class="card grid place-items-center p-7" aria-label="Diagram tingkat pengembalian">
             <div class="relative"><svg viewBox="0 0 200 200" class="h-60 w-60 -rotate-90" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="none" stroke="#E9EBEE" stroke-width="24"/><circle cx="100" cy="100" r="84" fill="none" stroke="#3A5A40" stroke-width="24" stroke-linecap="round" stroke-dasharray="{{ $c * $stats['recovery_rate'] / 100 }} {{ $c }}"/></svg>

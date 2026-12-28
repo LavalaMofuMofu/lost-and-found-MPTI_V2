@@ -1,5 +1,7 @@
 # Panduan pengguna
 
+Versi interaktif dari panduan ini juga tersedia langsung di dalam aplikasi melalui menu **Panduan** (`/panduan`), lengkap dengan diagram alur lima tahap, panduan per peran, penjelasan kode/status, daftar pos satpam aktif, dan pertanyaan umum (FAQ).
+
 ## Menemukan barang
 
 1. Buka **Lapor**, pilih **Saya menemukan barang**. Bisa juga dengan memindai QR code di pos satpam.

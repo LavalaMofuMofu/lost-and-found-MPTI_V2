@@ -18,6 +18,9 @@ $paths = [
     'more' => '<circle cx="6" cy="12" r="1.200"/><circle cx="12" cy="12" r="1.200"/><circle cx="18" cy="12" r="1.200"/>',
     'lock' => '<rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     'exit' => '<path d="M14 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7M11 12h9M17 9l3 3-3 3"/>',
+    'book' => '<path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h4.5v16H7a2.5 2.5 0 0 0-2.5 2V6.5zM19.5 6.5A2.5 2.5 0 0 0 17 4h-4.5v16H17a2.5 2.5 0 0 1 2.5 2V6.5z"/>',
+    'down' => '<path d="m6 9 6 6 6-6"/>',
+    'arrow' => '<path d="M5 12h14m-5-5 5 5-5 5"/>',
 ];
 @endphp
 <svg {{ $attributes->merge(['class' => 'h-6 w-6 shrink-0']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $paths[$name] ?? '' !!}</svg>

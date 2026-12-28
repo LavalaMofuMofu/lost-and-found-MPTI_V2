@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\GuideController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Staff\AdminController;
 use App\Http\Controllers\Staff\ClaimController;
@@ -29,6 +30,8 @@ Route::middleware('throttle:laporan')->group(function () {
 Route::get('tiket', [TicketController::class, 'form'])->name('ticket');
 Route::post('tiket', [TicketController::class, 'open'])->middleware('throttle:tiket')->name('ticket.open');
 Route::get('tiket/{code}', [TicketController::class, 'show'])->name('ticket.show');
+
+Route::get('panduan', [GuideController::class, 'index'])->name('guide');
 
 Route::middleware('guest')->group(function () {
     Route::get('masuk', [AuthController::class, 'form'])->name('login');
