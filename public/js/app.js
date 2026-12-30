@@ -166,4 +166,61 @@ document.addEventListener('alpine:init', () => {
     },
     retake() { this.shot = null; this.$refs.file.value = ''; },
   }));
+
+  Alpine.data('onboardingGuide', (autoOpen, total) => ({
+    open: false, step: 0, total, _scrollY: 0, _locked: false,
+    init() {
+      this.$watch('open', (val) => this.lockScroll(val));
+      if (!autoOpen) return;
+      try {
+        if (!localStorage.getItem('lf_onboarded_v1')) this.open = true;
+      } catch {
+        this.open = true;
+      }
+      this.lockScroll(this.open);
+    },
+    lockScroll(locked) {
+      if (locked && !this._locked) {
+        this._locked = true;
+        this._scrollY = window.scrollY || window.pageYOffset || 0;
+        const gap = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+        document.documentElement.style.overflow = 'hidden';
+        document.documentElement.style.height = '100%';
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${this._scrollY}px`;
+        document.body.style.left = '0';
+        document.body.style.right = '0';
+        document.body.style.width = '100%';
+        document.body.style.overflow = 'hidden';
+        if (gap) document.body.style.paddingRight = `${gap}px`;
+      } else if (!locked && this._locked) {
+        this._locked = false;
+        const y = this._scrollY;
+        document.documentElement.style.overflow = '';
+        document.documentElement.style.height = '';
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.left = '';
+        document.body.style.right = '';
+        document.body.style.width = '';
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+        window.scrollTo(0, y);
+      }
+    },
+    blockBgScroll(e) {
+      const card = this.$refs.card;
+      if (!card || !card.contains(e.target) || card.scrollHeight <= card.clientHeight + 1) {
+        e.preventDefault();
+      }
+    },
+    destroy() { this.lockScroll(false); },
+    next() { if (this.step < this.total - 1) this.step++; },
+    prev() { if (this.step > 0) this.step--; },
+    replay() { this.step = 0; this.open = true; },
+    dismiss() {
+      this.open = false;
+      try { localStorage.setItem('lf_onboarded_v1', '1'); } catch { /* penyimpanan diblokir */ }
+    },
+  }));
 });

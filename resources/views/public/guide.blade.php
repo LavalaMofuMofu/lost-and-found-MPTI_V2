@@ -93,6 +93,10 @@
                 <span class="chip tone-sand"><x-icon name="pin" class="h-4 w-4"/>{{ $dropPoints->count() }} pos satpam aktif</span>
                 <span class="chip tone-gray"><x-icon name="lock" class="h-4 w-4"/>Ciri rahasia terenkripsi</span>
             </div>
+            <div class="mt-6 flex flex-wrap gap-3">
+                <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-onboarding'))" class="btn-ink">Putar ulang pengenalan singkat</button>
+                <a href="{{ route('catalog') }}" class="btn-soft">Buka katalog</a>
+            </div>
         </div>
 
         <aside class="card p-5" aria-label="Aksi cepat">

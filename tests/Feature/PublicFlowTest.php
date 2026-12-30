@@ -18,6 +18,13 @@ class PublicFlowTest extends TestCase
     protected bool $seed = true;
 
     #[Group('antarmuka')]
+    public function test_modal_onboarding_tampil_di_katalog_dan_panduan(): void
+    {
+        $this->get('/')->assertOk()->assertSee('onboardingGuide')->assertSee('onboarding-1.jpg');
+        $this->get('/panduan')->assertOk()->assertSee('onboardingGuide')->assertSee('Putar ulang pengenalan singkat');
+    }
+
+    #[Group('antarmuka')]
     public function test_penemu_melapor_tanpa_akun_dan_mendapat_token(): void
     {
         $this->post('/lapor/temuan', $this->foundPayload())->assertRedirect('/lapor/selesai');

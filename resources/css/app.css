@@ -10,11 +10,25 @@
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: #E5E7EB transparent;
+  }
   body { @apply bg-white font-sans text-ink antialiased; }
   h1, h2, h3 { text-wrap: balance; }
   :focus-visible { @apply outline outline-2 outline-offset-2 outline-green; }
   [x-cloak] { display: none !important; }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @layer components {

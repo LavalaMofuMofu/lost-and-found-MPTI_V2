@@ -21,5 +21,8 @@
     {{ $slot }}
 </main>
 @include('partials.nav')
+@if (request()->routeIs('catalog', 'guide'))
+    @include('partials.onboarding')
+@endif
 </body>
 </html>
